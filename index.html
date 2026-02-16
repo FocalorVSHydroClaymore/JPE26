@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Tech Check</title>
+<style>
+  :root {
+    --primary: #4a90e2;
+    --primary-dark: #357abd;
+    --success: #2ecc71;
+    --danger: #e74c3c;
+    --bg-color: #f0f4f8;
+    --card-bg: #ffffff;
+    --text-main: #2c3e50;
+    --text-muted: #7f8c8d;
+    --radius: 12px;
+    --shadow: 0 4px 6px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg-color);
+    color: var(--text-main);
+    margin: 0;
+    padding: 40px 20px;
+    line-height: 1.6;
+  }
+
+  .hidden { display: none !important; }
+  
+  header {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto 40px auto;
+  }
+  h1 { font-size: 2.5rem; margin-bottom: 10px; }
+  .subtitle { color: var(--text-muted); font-size: 1.1rem; }
+
+  .dashboard {
+    display: grid;
+    gap: 25px;
+    max-width: 1000px;
+    margin: 0 auto;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 768px) {
+    .dashboard { grid-template-columns: 1fr 1fr; }
+    .span-full { grid-column: 1 / -1; }
+  }
+
+  .card {
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card h2 {
+    font-size: 1.25rem;
+    margin-top: 0;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .instructions { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 15px; }
+
+  video {
+    width: 100%;
+    border-radius: 8px;
+    background: #000;
+    margin-top: 15px;
+    aspect-ratio: 16/9; 
+    object-fit: cover; 
+    max-height: 400px;
+  }
+  
+  meter { width: 100%; height: 25px; margin-bottom: 10px; }
+
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+  button {
+    flex: 1;
+    padding: 12px 15px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary { background-color: var(--primary); color: white; }
+  .btn-primary:hover { background-color: var(--primary-dark); }
+  .btn-secondary { background-color: #e2e8f0; color: var(--text-main); }
+  .btn-danger { background-color: var(--danger); color: white; flex: 0 1 auto; }
+
+  .status-msg {
+    margin-top: 15px;
+    font-size: 0.9rem;
+    padding: 12px;
+    border-radius: 6px;
+    background: #f8f9fa;
+    min-height: 20px;
+    line-height: 1.4;
+  }
+  
+  .warning-text { color: #c0392b; background-color: #fadbd8; border: 1px solid #c0392b; }
+
+  /* TUTORIAL SECTION STYLES */
+  .tutorial-section {
+    margin-top: 60px;
+    border-top: 2px dashed #cbd5e0;
+    padding-top: 40px;
+  }
+  
+  .guide-box {
+    background: #fff;
+    padding: 25px;
+    border-radius: var(--radius);
+    border-left: 5px solid var(--primary);
+    box-shadow: var(--shadow);
+  }
+
+  h3 { margin-top: 0; color: var(--text-main); }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 10px; font-size: 0.95rem; }
+  .icon-text { font-weight: bold; color: var(--primary-dark); }
+
+  /* LIBRARY SECTION STYLES */
+  .library-section {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    padding: 40px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .problem-item {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .problem-item h3 { margin: 5px 0; color: #e74c3c; }
+  .solution { background: #f9f9f9; padding: 15px; border-radius: 8px; margin-top: 10px; border-left: 4px solid var(--success); }
+
+  .nav-bar {
+    max-width: 1000px;
+    margin: 0 auto 20px auto;
+    display: flex;
+    justify-content: flex-end;
+  }
+</style>
+</head>
+
+<body>
+
+<div id="mainPage">
+  <header>
+    <h1>Teacher Tech Check 🎓</h1>
+    <p class="subtitle">Quickly verify your equipment before your next class.</p>
+  </header>
+
+  <div class="nav-bar">
+    <button class="btn-danger" onclick="showLibrary()">🛠️ System Troubleshooting Library</button>
+  </div>
+
+  <div class="dashboard">
+    <section class="card">
+      <h2>🎤 Microphone</h2>
+      <div class="card-content">
+        <p class="instructions">Click 'Start', then allow access in the pop-up.</p>
+        <meter id="micLevel" min="0" max="1" value="0"></meter>
+        <div id="micMsg" class="status-msg">Waiting to start...</div>
+        <div class="btn-group">
+          <button class="btn-primary" onclick="startMicTest()">Start Test</button>
+          <button class="btn-secondary" onclick="stopMicTest()">Stop</button>
+        </div>
+        <div class="btn-group" style="margin-top:10px;">
+          <button class="btn-secondary" onclick="playMicRecording()">▶️ Listen to Recording</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🔊 Speakers</h2>
+      <div class="card-content">
+        <p class="instructions">Click 'Play'. If you hear beeps, your audio is working.</p>
+        <div id="spkMsg" class="status-msg">Ready.</div>
+        <div class="btn-group">
+          <button class="btn-primary" onclick="playTestSound()">Play Sound 🔔</button>
+          <button class="btn-secondary" onclick="stopTestSound()">Stop</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card span-full">
+      <h2>📷 Camera</h2>
+      <div class="card-content">
+        <p class="instructions">Check your framing and lighting below.</p>
+        <div id="camMsg" class="status-msg" style="display:none;"></div>
+        <div class="btn-group">
+          <button class="btn-primary" onclick="startCamera()">Turn On Camera</button>
+          <button class="btn-secondary" onclick="stopCamera()">Turn Off</button>
+        </div>
+        <video id="cameraVideo" autoplay playsinline muted></video>
+      </div>
+    </section>
+
+    <section class="card span-full">
+      <h2>💻 Screen Share</h2>
+      <div class="card-content">
+        <p class="instructions">Test your presentation sharing before class starts.</p>
+        <div class="btn-group">
+          <button class="btn-primary" onclick="shareScreen()">Test Screen Share</button>
+          <button class="btn-secondary" onclick="stopScreenShare()">Stop Sharing</button>
+        </div>
+        <video id="screenVideo" autoplay playsinline muted></video>
+      </div>
+    </section>
+
+    <div class="span-full tutorial-section">
+      <div class="guide-box">
+        <h2 style="margin-top:0; border:none; padding:0;">🚀 How to use this tool</h2>
+        <div class="dashboard" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top:20px;">
+            <div>
+                <span class="icon-text">1. Microphone:</span> 
+                <p style="font-size: 0.9rem;">Click Start and watch the meter. Use Playback to hear your audio quality.</p>
+            </div>
+            <div>
+                <span class="icon-text">2. Speakers:</span> 
+                <p style="font-size: 0.9rem;">Click Play. If you don't hear beeping, check your computer volume or headset connection.</p>
+            </div>
+            <div>
+                <span class="icon-text">3. Camera:</span> 
+                <p style="font-size: 0.9rem;">Turn on the camera to check if you're well-lit and centered for your students.</p>
+            </div>
+            <div>
+                <span class="icon-text">4. Screen Share:</span> 
+                <p style="font-size: 0.9rem;">Practice sharing a single Window/Tab to keep your private files hidden.</p>
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="libraryPage" class="hidden">
+  <header>
+    <h1>Fix-It Library 🛠️</h1>
+    <p class="subtitle">Detailed solutions for common teaching tech issues.</p>
+  </header>
+
+  <div class="nav-bar" style="justify-content: flex-start;">
+    <button class="btn-secondary" onclick="showDashboard()">⬅️ Back to Test Dashboard</button>
+  </div>
+
+  <div class="library-section">
+    <div class="problem-item">
+      <h3>"I hear a loud echoing sound!"</h3>
+      <div class="solution">
+        Ensure your <b>Audio Output is set to your Headphones</b>. Echoing usually happens when your microphone picks up sound from your speakers.
+      </div>
+    </div>
+
+    <div class="problem-item">
+      <h3>"Screen sharing isn't working on Zoom/Meet"</h3>
+      <div class="solution">
+        1. Make sure you are sharing the <b>correct window or tab</b> only.<br>
+        2. <b>On Mac:</b> Check System Settings > Privacy > Screen Recording and ensure your browser is allowed.<br>
+        3. <b>On Windows:</b> If you see a black screen, try disabling "Hardware Acceleration" in your browser settings.
+      </div>
+    </div>
+
+    <div class="problem-item">
+      <h3>"Camera failed to start"</h3>
+      <div class="solution">
+        1. Close this website or click <b>Turn Off</b> before joining your meeting. One camera cannot be used by two apps at once.<br>
+        2. Click the <b>Lock (🔒)</b> in the address bar and ensure permissions are set to 'Allow'.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* NAVIGATION */
+function showLibrary() {
+  document.getElementById('mainPage').classList.add('hidden');
+  document.getElementById('libraryPage').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function showDashboard() {
+  document.getElementById('libraryPage').classList.add('hidden');
+  document.getElementById('mainPage').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+/* TESTING LOGIC */
+let micStream = null;
+let micRecorder = null;
+let micChunks = [];
+let speakerAudioCtx = null;
+let speakerOsc = null;
+let speakerGain = null;
+let speakerBeepTimer = null;
+
+const PERMISSION_ERROR_MSG = "⚠️ Access Denied. Check the 🔒 <b>Lock icon</b> in your address bar.";
+
+async function startMicTest() {
+  const msgEl = document.getElementById("micMsg");
+  try {
+    msgEl.innerHTML = "Requesting permission...";
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    msgEl.innerText = "Listening...";
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const analyser = audioCtx.createAnalyser();
+    const source = audioCtx.createMediaStreamSource(micStream);
+    source.connect(analyser);
+    if ("MediaRecorder" in window) {
+      micChunks = [];
+      micRecorder = new MediaRecorder(micStream);
+      micRecorder.ondataavailable = e => { if (e.data.size > 0) micChunks.push(e.data); };
+      micRecorder.start();
+    }
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    function update() {
+      if (!micStream) return;
+      analyser.getByteFrequencyData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) sum += data[i];
+      document.getElementById("micLevel").value = sum / data.length / 255;
+      requestAnimationFrame(update);
+    }
+    update();
+  } catch (err) { msgEl.innerHTML = PERMISSION_ERROR_MSG; }
+}
+
+function stopMicTest() {
+  if (micRecorder && micRecorder.state !== "inactive") micRecorder.stop();
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  document.getElementById("micMsg").innerText = "Test stopped.";
+  document.getElementById("micLevel").value = 0;
+}
+
+function playMicRecording() {
+  if (micChunks.length === 0) { alert("Record first!"); return; }
+  const blob = new Blob(micChunks, { type: "audio/webm" });
+  new Audio(URL.createObjectURL(blob)).play();
+}
+
+function playTestSound() {
+  try {
+    stopTestSound();
+    document.getElementById("spkMsg").innerText = "Sound playing...";
+    speakerAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    speakerOsc = speakerAudioCtx.createOscillator();
+    speakerGain = speakerAudioCtx.createGain();
+    speakerOsc.type = "sine";
+    speakerOsc.frequency.value = 880; 
+    speakerGain.gain.value = 0;     
+    speakerOsc.connect(speakerGain);
+    speakerGain.connect(speakerAudioCtx.destination);
+    speakerOsc.start();
+    const beep = () => {
+      if (!speakerGain) return;
+      speakerGain.gain.setValueAtTime(0, speakerAudioCtx.currentTime);
+      speakerGain.gain.linearRampToValueAtTime(0.2, speakerAudioCtx.currentTime + 0.02);
+      speakerGain.gain.linearRampToValueAtTime(0, speakerAudioCtx.currentTime + 0.18);
+    };
+    beep();
+    speakerBeepTimer = setInterval(beep, 1000);
+  } catch (err) { document.getElementById("spkMsg").innerText = "Error."; }
+}
+
+function stopTestSound() {
+  if (speakerBeepTimer) clearInterval(speakerBeepTimer);
+  if (speakerAudioCtx) speakerAudioCtx.close();
+  document.getElementById("spkMsg").innerText = "Sound stopped.";
+}
+
+async function startCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    document.getElementById("cameraVideo").srcObject = stream;
+  } catch (err) { 
+      document.getElementById("camMsg").innerHTML = PERMISSION_ERROR_MSG;
+      document.getElementById("camMsg").style.display = "block";
+  }
+}
+
+function stopCamera() {
+  const v = document.getElementById("cameraVideo");
+  if (v.srcObject) { v.srcObject.getTracks().forEach(t => t.stop()); v.srcObject = null; }
+}
+
+async function shareScreen() {
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+    document.getElementById("screenVideo").srcObject = stream;
+  } catch (err) { console.log("Cancelled"); }
+}
+
+function stopScreenShare() {
+  const v = document.getElementById("screenVideo");
+  if (v.srcObject) { v.srcObject.getTracks().forEach(t => t.stop()); v.srcObject = null; }
+}
+</script>
+
+</body>
+</html>
